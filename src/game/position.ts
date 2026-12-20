@@ -61,27 +61,3 @@ export function blackRange(stoneCount: number): { min: number; max: number } {
   const min = Math.min(Math.ceil(stoneCount * MIN_COLOR_SHARE), Math.floor(stoneCount / 2));
   return { min, max: stoneCount - min };
 }
-
-function shuffle<T>(items: T[], rng: Rng): T[] {
-  for (let i = items.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
-    [items[i], items[j]] = [items[j]!, items[i]!];
-  }
-  return items;
-}
-
-const MAX_ATTEMPTS = 20_000;
-
-/** Random legal position. Illegal ones are discarded, so all legal ones stay equally likely. */
-export function generatePosition(size: number, stoneCount: number, rng: Rng = Math.random): Position {
-  const { min, max } = blackRange(stoneCount);
-  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
-    const black = randomInt(min, max, rng);
-    const cells = Array.from({ length: size * size }, (_, i): Cell =>
-      i < black ? 'B' : i < stoneCount ? 'W' : '.',
-    );
-    const position = shuffle(cells, rng).join('');
-    if (isLegal(position, size)) return position;
-  }
-  throw new Error(`No legal position found for ${size}x${size} with ${stoneCount} stones`);
-}

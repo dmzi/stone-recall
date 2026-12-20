@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { BOARD_SIZES, STONE_RANGES } from '../src/config';
 import { evaluate } from '../src/game/evaluate';
-import { blackRange, countStones, generatePosition, isLegal } from '../src/game/position';
+import { generatePosition } from '../src/game/generate';
+import { blackRange, countStones, isLegal } from '../src/game/position';
 import { finishRound, tapPoint, type RoundRecord } from '../src/game/round';
 import { computeStats } from '../src/game/stats';
 
@@ -43,7 +44,7 @@ describe('generator', () => {
     it(`creates valid positions on ${size}x${size} for every stone count`, () => {
       const rng = seeded(size);
       for (let stones = min; stones <= max; stones++) {
-        for (let i = 0; i < 50; i++) {
+        for (let i = 0; i < (size < 9 ? 50 : 4); i++) {
           const position = generatePosition(size, stones, rng);
           const black = position.split('B').length - 1;
           expect(position).toHaveLength(size * size);

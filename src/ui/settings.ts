@@ -6,20 +6,15 @@ import { h } from './dom';
 import { rangeSlider } from './range-slider';
 import type { View } from './play';
 
-function choice<T extends number>(
-  legend: string,
-  options: { value: T; label: string }[],
+function dropdown<T extends string | number>(
+  label: string,
+  options: { value: T; label: string; lang?: string }[],
   selected: T,
   onSelect: (value: T) => void,
 ): HTMLElement {
-  return h('fieldset', { class: 'card' },
-    h('legend', {}, legend),
-    h('div', { class: 'segments' },
-      ...options.map(({ value, label }) =>
-        h('label', {},
-          h('input', { type: 'radio', name: legend, checked: value === selected, onchange: () => onSelect(value) }),
-          h('span', {}, label)))),
-  );
+  const select = h('select', { onchange: () => onSelect(options[select.selectedIndex]!.value) },
+    ...options.map(({ value, label: text, lang }) => h('option', { value, lang, selected: value === selected }, text)));
+  return h('label', { class: 'card select' }, h('span', {}, label), select);
 }
 
 function slider(
@@ -53,18 +48,9 @@ export function settingsView(onLanguageChange: () => void): View {
 
   const { boardSize, memorizeSeconds, language } = getSettings();
   let stoneSlider = stones();
-  const languageSelect = h('select', {
-    onchange: () => {
-      updateSettings({ language: languageSelect.value as Language });
-      onLanguageChange();
-    },
-  },
-    h('option', { value: 'auto', selected: language === 'auto' }, t('automatic')),
-    ...LANGUAGE_CODES.map((code) =>
-      h('option', { value: code, lang: code, selected: code === language }, LANGUAGES[code])));
   root.append(
     h('h1', {}, t('settings')),
-    choice(t('boardSize'), BOARD_SIZES.map((n) => ({ value: n, label: `${n}×${n}` })), boardSize, (n) => {
+    dropdown(t('boardSize'), BOARD_SIZES.map((n) => ({ value: n, label: `${n}×${n}` })), boardSize, (n) => {
       updateSettings({ boardSize: n });
       const next = stones();
       stoneSlider.replaceWith(next);
@@ -73,7 +59,13 @@ export function settingsView(onLanguageChange: () => void): View {
     stoneSlider,
     slider(t('memorizeTime'), MEMORIZE_SECONDS, memorizeSeconds, (n) => t('seconds', { n }),
       (n) => updateSettings({ memorizeSeconds: n })),
-    h('label', { class: 'card select' }, h('span', {}, t('language')), languageSelect),
+    dropdown<Language>(t('language'), [
+      { value: 'auto', label: t('automatic') },
+      ...LANGUAGE_CODES.map((code) => ({ value: code, label: LANGUAGES[code], lang: code })),
+    ], language, (value) => {
+      updateSettings({ language: value });
+      onLanguageChange();
+    }),
     h('p', { class: 'muted' }, t('localOnly')),
     h('p', { class: 'muted' }, t('version', { version: __APP_VERSION__ })),
   );

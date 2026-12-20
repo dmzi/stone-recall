@@ -7,6 +7,14 @@ const CELL = 100;
 const MARGIN = 62;
 const RADIUS = 46;
 
+/** Star points as [column, row], counted from 0. */
+const STAR_POINTS: Record<number, [number, number][]> = {
+  9: [[2, 2], [6, 2], [4, 4], [2, 6], [6, 6]],
+  13: [[3, 3], [9, 3], [6, 6], [3, 9], [9, 9]],
+};
+/** Go coordinates leave out the letter I. */
+const COLUMNS = 'ABCDEFGHJKLMNOPQRST';
+
 function s(tag: string, attributes: Record<string, string | number>, parent: Element): SVGElement {
   const element = document.createElementNS(NS, tag);
   for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, String(value));
@@ -33,7 +41,7 @@ export function createBoard({ size, position, label, points, onTap }: BoardOptio
   const last = extent - MARGIN;
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('viewBox', `0 0 ${extent} ${extent}`);
-  svg.setAttribute('class', 'board');
+  svg.setAttribute('class', size > 6 ? 'board large' : 'board');
   svg.setAttribute('role', onTap ? 'group' : 'img');
   svg.setAttribute('aria-label', label ?? t('board'));
   s('rect', { class: 'wood', width: extent, height: extent, rx: 14 }, svg);
@@ -42,6 +50,9 @@ export function createBoard({ size, position, label, points, onTap }: BoardOptio
     const edge = i === 0 || i === size - 1 ? 'line edge' : 'line';
     s('line', { class: edge, x1: MARGIN, x2: last, y1: at, y2: at }, svg);
     s('line', { class: edge, y1: MARGIN, y2: last, x1: at, x2: at }, svg);
+  }
+  for (const [x, y] of STAR_POINTS[size] ?? []) {
+    s('circle', { class: 'star', cx: MARGIN + x * CELL, cy: MARGIN + y * CELL, r: 11 }, svg);
   }
 
   const center = (index: number) => ({
@@ -59,7 +70,7 @@ export function createBoard({ size, position, label, points, onTap }: BoardOptio
       if (cell !== '.') {
         s('circle', { class: cell === 'B' ? 'stone black' : 'stone white', ...center(i), r: RADIUS }, stones);
       }
-      const name = `${String.fromCharCode(65 + (i % size))}${size - Math.floor(i / size)}`;
+      const name = `${COLUMNS.charAt(i % size)}${size - Math.floor(i / size)}`;
       const state = cell === 'B' ? t('black') : cell === 'W' ? t('white') : t('empty');
       targets[i]?.setAttribute('aria-label', `${name}, ${state}`);
     }

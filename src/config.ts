@@ -1,4 +1,4 @@
-export const BOARD_SIZES = [4, 5, 6] as const;
+export const BOARD_SIZES = [4, 5, 6, 9, 13] as const;
 export type BoardSize = (typeof BOARD_SIZES)[number];
 
 /** Allowed number of stones for each board size. */
@@ -6,7 +6,15 @@ export const STONE_RANGES: Record<BoardSize, { min: number; max: number }> = {
   4: { min: 3, max: 11 },
   5: { min: 4, max: 18 },
   6: { min: 4, max: 26 },
+  9: { min: 4, max: 40 },
+  13: { min: 4, max: 60 },
 };
+
+/** From this size on, positions come from a simulated game instead of pure chance. */
+export const GAME_LIKE_FROM_SIZE = 9;
+
+/** Up to this size the result shows answer and original side by side, above it one at a time. */
+export const SIDE_BY_SIDE_UP_TO_SIZE = 6;
 
 export const MEMORIZE_SECONDS = { min: 1, max: 60 } as const;
 

@@ -21,7 +21,7 @@ it('stores rounds and returns them from oldest to newest', async () => {
 it('repairs invalid settings', () => {
   const defaults = { boardSize: 5, minStones: 4, maxStones: 4, memorizeSeconds: 10, language: 'auto' };
   expect(normalizeSettings(null)).toEqual(defaults);
-  expect(normalizeSettings({ boardSize: 9, minStones: 'x', memorizeSeconds: NaN, language: 'xx' })).toEqual(defaults);
+  expect(normalizeSettings({ boardSize: 7, minStones: 'x', memorizeSeconds: NaN, language: 'xx' })).toEqual(defaults);
   expect(normalizeSettings({ boardSize: 4, minStones: 6, maxStones: 18, memorizeSeconds: 99 }))
     .toMatchObject({ boardSize: 4, minStones: 6, maxStones: 11, memorizeSeconds: 60 });
   expect(normalizeSettings({ minStones: 9, maxStones: 5 })).toMatchObject({ minStones: 9, maxStones: 9 });
