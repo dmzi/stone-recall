@@ -23,6 +23,8 @@ it('repairs invalid settings', () => {
   expect(normalizeSettings(null)).toEqual(defaults);
   expect(normalizeSettings({ boardSize: 7, minStones: 'x', memorizeSeconds: NaN, language: 'xx' })).toEqual(defaults);
   expect(normalizeSettings({ boardSize: 4, minStones: 6, maxStones: 18, memorizeSeconds: 99 }))
-    .toMatchObject({ boardSize: 4, minStones: 6, maxStones: 11, memorizeSeconds: 60 });
+    .toMatchObject({ boardSize: 4, minStones: 6, maxStones: 11, memorizeSeconds: 90 });
+  expect(normalizeSettings({ memorizeSeconds: 0 }).memorizeSeconds).toBe(1);
+  expect(normalizeSettings({ memorizeSeconds: 9999 }).memorizeSeconds).toBe(300);
   expect(normalizeSettings({ minStones: 9, maxStones: 5 })).toMatchObject({ minStones: 9, maxStones: 9 });
 });

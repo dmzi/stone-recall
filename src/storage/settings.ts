@@ -1,4 +1,4 @@
-import { BOARD_SIZES, DEFAULTS, MEMORIZE_SECONDS, STONE_RANGES, type BoardSize } from '../config';
+import { BOARD_SIZES, DEFAULTS, MEMORIZE_STEPS, STONE_RANGES, type BoardSize } from '../config';
 import { LANGUAGE_CODES, type LanguageCode } from '../i18n/languages';
 
 export type Language = 'auto' | LanguageCode;
@@ -19,6 +19,11 @@ function clamp(value: unknown, range: { min: number; max: number }, fallback: nu
   return Math.min(range.max, Math.max(range.min, number));
 }
 
+function nearestStep(value: unknown): number {
+  const wanted = typeof value === 'number' && Number.isFinite(value) ? value : DEFAULTS.memorizeSeconds;
+  return MEMORIZE_STEPS.reduce((best, step) => (Math.abs(step - wanted) < Math.abs(best - wanted) ? step : best));
+}
+
 /** Turns anything, including outdated or damaged data, into valid settings. */
 export function normalizeSettings(raw: unknown): Settings {
   const input = (typeof raw === 'object' && raw !== null ? raw : {}) as Partial<Record<keyof Settings, unknown>>;
@@ -29,7 +34,7 @@ export function normalizeSettings(raw: unknown): Settings {
     boardSize,
     minStones,
     maxStones: clamp(input.maxStones, { min: minStones, max: range.max }, DEFAULTS.maxStones),
-    memorizeSeconds: clamp(input.memorizeSeconds, MEMORIZE_SECONDS, DEFAULTS.memorizeSeconds),
+    memorizeSeconds: nearestStep(input.memorizeSeconds),
     language: LANGUAGE_CODES.find((code) => code === input.language) ?? 'auto',
   };
 }

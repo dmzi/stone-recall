@@ -7,6 +7,7 @@ import { listenForInstall } from './ui/install';
 import { playView, type View } from './ui/play';
 import { settingsView } from './ui/settings';
 import { statsView } from './ui/stats';
+import { keepScreenOn } from './ui/wake-lock';
 
 const ROUTES = ['play', 'stats', 'settings'] as const;
 type Route = (typeof ROUTES)[number];
@@ -47,11 +48,16 @@ function currentRoute(): Route {
   return ROUTES.find((route) => route === name) ?? 'play';
 }
 
+function setRunning(running: boolean): void {
+  document.body.classList.toggle('running', running);
+  keepScreenOn(running);
+}
+
 function render(): void {
   view?.destroy?.();
   const route = currentRoute();
   document.documentElement.lang = locale();
-  if (route === 'play') view = playView((running) => document.body.classList.toggle('running', running));
+  if (route === 'play') view = playView(setRunning);
   else if (route === 'stats') view = statsView();
   else view = settingsView(render);
   app.replaceChildren(

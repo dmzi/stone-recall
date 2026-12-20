@@ -1,6 +1,6 @@
 import type { RoundRecord } from '../game/round';
 import { computeStats } from '../game/stats';
-import { formatDate, formatPercent, formatSeconds, t } from '../i18n';
+import { formatDate, formatDuration, formatMilliseconds, formatPercent, t } from '../i18n';
 import { loadRounds } from '../storage/db';
 import { h } from './dom';
 import type { View } from './play';
@@ -8,7 +8,7 @@ import type { View } from './play';
 const LATEST = 10;
 
 const config = (r: { boardSize: number; stoneCount: number; memorizeMs: number }) =>
-  t('configLine', { size: r.boardSize, stones: r.stoneCount, seconds: r.memorizeMs / 1000 });
+  t('configLine', { size: r.boardSize, stones: r.stoneCount, time: formatDuration(r.memorizeMs / 1000) });
 
 function content(rounds: RoundRecord[]): HTMLElement[] {
   if (!rounds.length) return [h('p', { class: 'muted' }, t('noRounds'))];
@@ -19,7 +19,7 @@ function content(rounds: RoundRecord[]): HTMLElement[] {
       tile(t('rounds'), String(total.rounds)),
       tile(t('solvedRate'), formatPercent(total.rounds ? total.solved / total.rounds : 0)),
       tile(t('stoneAccuracy'), formatPercent(total.stoneAccuracy)),
-      tile(t('averageTime'), formatSeconds(total.averageAnswerMs)),
+      tile(t('averageTime'), formatMilliseconds(total.averageAnswerMs)),
       tile(t('streak'), String(streak)),
     ),
     h('p', { class: 'muted' }, t('retriesNote', { n: retries })),

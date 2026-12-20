@@ -3,7 +3,7 @@ import type { PointResult } from '../game/evaluate';
 import { generatePosition } from '../game/generate';
 import { countStones, emptyPosition, randomInt, type Color, type Position } from '../game/position';
 import { finishRound, tapPoint } from '../game/round';
-import { formatRange, t } from '../i18n';
+import { formatDuration, formatRange, t } from '../i18n';
 import { saveRound } from '../storage/db';
 import { getSettings } from '../storage/settings';
 import { createBoard } from './board';
@@ -47,7 +47,7 @@ export function playView(setRunning: (running: boolean) => void): View {
     root.replaceChildren(
       h('div', { class: 'status' },
         h('p', {}, t('intro')),
-        h('p', { class: 'muted' }, t('configLine', { size: boardSize, stones, seconds: memorizeSeconds })),
+        h('p', { class: 'muted' }, t('configLine', { size: boardSize, stones, time: formatDuration(memorizeSeconds) })),
       ),
       createBoard({ size: boardSize, position: emptyPosition(boardSize) }).element,
       h('div', { class: 'actions' }, start),

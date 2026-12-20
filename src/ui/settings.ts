@@ -1,5 +1,5 @@
-import { BOARD_SIZES, MEMORIZE_SECONDS, STONE_RANGES } from '../config';
-import { formatRange, t } from '../i18n';
+import { BOARD_SIZES, MEMORIZE_STEPS, STONE_RANGES } from '../config';
+import { formatDuration, formatRange, t } from '../i18n';
 import { LANGUAGE_CODES, LANGUAGES } from '../i18n/languages';
 import { getSettings, updateSettings, type Language } from '../storage/settings';
 import { h } from './dom';
@@ -57,8 +57,9 @@ export function settingsView(onLanguageChange: () => void): View {
       stoneSlider = next;
     }),
     stoneSlider,
-    slider(t('memorizeTime'), MEMORIZE_SECONDS, memorizeSeconds, (n) => t('seconds', { n }),
-      (n) => updateSettings({ memorizeSeconds: n })),
+    slider(t('memorizeTime'), { min: 0, max: MEMORIZE_STEPS.length - 1 }, MEMORIZE_STEPS.indexOf(memorizeSeconds),
+      (step) => formatDuration(MEMORIZE_STEPS[step]!),
+      (step) => updateSettings({ memorizeSeconds: MEMORIZE_STEPS[step]! })),
     dropdown<Language>(t('language'), [
       { value: 'auto', label: t('automatic') },
       ...LANGUAGE_CODES.map((code) => ({ value: code, label: LANGUAGES[code], lang: code })),
